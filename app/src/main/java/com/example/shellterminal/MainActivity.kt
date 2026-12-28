@@ -47,7 +47,7 @@ fun ShellTerminalScreen() {
     val scrollState = rememberScrollState()
     val shell = remember { ShellSession() }
 
-    val startSession = {
+    val startSession: () -> Unit = {
         shell.start(context, scope) { newOutput ->
             output = (output + newOutput).takeLast(20000)
         }
@@ -64,14 +64,14 @@ fun ShellTerminalScreen() {
         scrollState.scrollTo(scrollState.maxValue)
     }
 
-    val sendCtrlC = {
+    val sendCtrlC: () -> Unit = {
         output += "^C\n"
         scope.launch(Dispatchers.IO) {
             shell.sendInterrupt()
         }
     }
 
-    val sendCommand = {
+    val sendCommand: () -> Unit = {
         val raw = command
         command = ""
         if (ctrlPressed && raw.length == 1) {
@@ -95,13 +95,13 @@ fun ShellTerminalScreen() {
     }
 
     Column(
-        Modifier
+        modifier = Modifier
             .fillMaxSize()
             .imePadding()
             .padding(8.dp)
     ) {
         Row(
-            Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -132,7 +132,7 @@ fun ShellTerminalScreen() {
         )
 
         Row(
-            Modifier
+            modifier = Modifier
                 .fillMaxWidth()
                 .padding(vertical = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -169,7 +169,7 @@ fun ShellTerminalScreen() {
         }
 
         Row(
-            Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
             OutlinedTextField(
@@ -234,13 +234,12 @@ class ShellSession {
                 val proc = pb.start()
                 process = proc
                 writer = OutputStreamWriter(proc.outputStream)
-
                 shellPid = getPid(proc)
 
                 val reader = BufferedReader(InputStreamReader(proc.inputStream))
-                var line: String?
+                var line: String? = null
                 while (isActive && reader.readLine().also { line = it } != null) {
-                    val text = line + "\n"
+                    val text = (line ?: "") + "\n"
                     withContext(Dispatchers.Main) {
                         onOutput(text)
                     }
