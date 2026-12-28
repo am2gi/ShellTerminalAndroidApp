@@ -111,7 +111,7 @@ fun ShellTerminalScreen() {
             )
             TextButton(
                 onClick = {
-                    output = "[Сессия перезапущена]\n"
+                    output = "[session restarted]\n"
                     shell.stop()
                     startSession()
                 },
@@ -122,7 +122,7 @@ fun ShellTerminalScreen() {
         }
 
         Text(
-            text = output.ifEmpty { "Готово. Введите любую команду.\n" },
+            text = output,
             fontFamily = FontFamily.Monospace,
             modifier = Modifier
                 .weight(1f)
@@ -149,7 +149,7 @@ fun ShellTerminalScreen() {
                     onClick = { ctrlPressed = false },
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
                 ) {
-                    Text("CTRL (ON)", style = MaterialTheme.typography.labelMedium)
+                    Text("CTRL", style = MaterialTheme.typography.labelMedium)
                 }
             } else {
                 OutlinedButton(
@@ -206,13 +206,13 @@ fun ShellTerminalScreen() {
                         }
                     },
                 singleLine = true,
-                placeholder = { Text(if (ctrlPressed) "Нажмите букву (например C)..." else "$ ") },
+                placeholder = { Text(if (ctrlPressed) "Ctrl + key" else "$") },
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
                 keyboardActions = KeyboardActions(onSend = { sendCommand() })
             )
             Spacer(Modifier.width(8.dp))
             Button(onClick = sendCommand) {
-                Text("▶")
+                Text(">")
             }
         }
     }
@@ -246,7 +246,7 @@ class ShellSession {
                 }
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
-                    onOutput("\n[Ошибка: ${e.message}]\n")
+                    onOutput("\n[error: ${e.message}]\n")
                 }
             }
         }
